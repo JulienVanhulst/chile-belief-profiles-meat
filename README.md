@@ -56,7 +56,7 @@ The code is released under the MIT License (see `LICENSE`).
 
 ## Citation
 
-If you use this code, please cite this repository (see `CITATION.cff`; DOI: \[Zenodo DOI to be added]) and the article "Beyond symbolic commitment? Environmental belief profiles and the limits of sustainable consumption in Chile", *Ecological Economics* (under review).
+If you use this code, please cite this repository (see `CITATION.cff`; DOI: 10.5281/zenodo.24693824) and the article "Beyond symbolic commitment? Environmental belief profiles and the limits of sustainable consumption in Chile", *Ecological Economics* (under review).
 
 ## Contact
 
