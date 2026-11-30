@@ -3,13 +3,13 @@
 #               belief profiles and the limits of sustainable consumption in Chile"
 # Authors:      Julien Vanhulst & Alejandro Marambio Tapia
 # Journal:      Ecological Economics (manuscript ECOLEC-D-26-00972)
-# Version:      1.0 (26.11.2026)
+# Version:      1.0 (30.11.2026)
 # Contact:      [Corresponding author: Alejandro Marambio-Tapia: alejandro.marambio@uchile.cl]
 #
 # Description:  Latent class analysis (LCA) of environmental belief profiles and
 #               multinomial logistic regression of a four-level meat commitment
 #               gradient on latent class. The script reproduces the numerical
-#               results of Tables 2, A1-A4, B1-B3 and C1, and Figures 1 and 2.
+#               results of Tables 2, A1-A4, B1-B3, C1, D1 and E1, and Figures 1 and 2.
 #
 # Data:         Survey of 2,000 adults in Gran Santiago and Maule (CATI,
 #               September-October 2021). The data are not publicly available
@@ -25,6 +25,8 @@
 #               6 Covariates of class membership (Table A4)
 #               7 Assignment to classes | 8 Commitment gradient (Appendix C)
 #               9 Regressions (Tables 2, B1, B2, B3) | 10 Figures | 11 Session info
+#               12 Descriptive statistics by latent class (Appendix D)
+#               13 Robustness (Appendix E)
 # =============================================================================
 
 
@@ -120,6 +122,7 @@ for (k in 2:4) {
                            maxiter = 1000, nrep = 20, verbose = FALSE)
 }
 
+
 # Relative entropy: 1 + sum(p ln p) / (N ln K)
 rel_entropy <- function(m) {
   p <- m$posterior
@@ -177,11 +180,11 @@ round(rel_entropy(m3), 3)                        # relative entropy: 0.656
 # 6. Covariates of class membership (Table A4; reference = Class 1) -----------
 # poLCA uses the last class as reference: refit with start values reordered so
 # that substantive Class 1 is last.
-start   <- poLCA.reorder(models[[2]]$probs.start, c(2, 3, 1))
+start   <- poLCA.reorder(models[[2]]$probs.start, ord)   # substantive Class 1 first = reference
 m3_ref1 <- poLCA(formula_lca, lca_data, nclass = 3, probs.start = start,
                  maxiter = 1000, verbose = FALSE)
 stopifnot(abs(m3_ref1$llik - models[[2]]$llik) < 0.01)
-stopifnot(all(abs(m3_ref1$P - c(0.139, 0.282, 0.580)) < 0.002))   # Class 2, Class 3, Class 1
+stopifnot(all(abs(m3_ref1$P - c(0.580, 0.139, 0.282)) < 0.002))   # Class 1, 2, 3
 
 b  <- m3_ref1$coeff
 se <- m3_ref1$coeff.se
@@ -195,6 +198,9 @@ table_A4 <- data.frame(
   p  = round(2 * (1 - pnorm(abs(as.vector(b / se)))), 3)
 )
 table_A4
+
+stopifnot(table_A4$OR[table_A4$Variable == "age_f65 or older" &
+                        table_A4$Comparison == "Class 3 vs Class 1"] > 1)
 
 
 # 7. Assignment of respondents to classes (modal assignment) ------------------
@@ -366,3 +372,76 @@ ggsave("Figure2_adjusted_probabilities.tiff", fig2, width = 180, height = 105, u
 R.version.string
 sapply(c("poLCA", "nnet", "marginaleffects"), function(p) as.character(packageVersion(p)))
 sessionInfo()
+
+
+# 12. Descriptive statistics by latent class (Table D1) ------------------------
+stopifnot(sum(datos$M2 == 2) == 1317)       # 2 = Woman
+
+desc <- data.frame(
+  Region    = factor(datos$M1, levels = 1:2, labels = c("Maule", "Gran Santiago")),
+  Sex       = factor(datos$M2, levels = 1:2, labels = c("Man", "Woman")),
+  Age       = datos$age_f,
+  SES       = datos$ses_f,
+  Political = lca_data$political,
+  Residence = lca_data$residence,
+  Class     = datos$class_f
+)
+
+rhu <- function(x, d = 1) floor(x * 10^d + 0.5 + 1e-9) / 10^d
+
+describe_var <- function(x, cls) {
+  t_all <- table(x)
+  t_cls <- table(x, cls)
+  out <- data.frame(Level = names(t_all),
+                    Total = sprintf("%d (%.1f%%)", t_all, rhu(100 * prop.table(t_all))))
+  for (k in colnames(t_cls))
+    out[[k]] <- sprintf("%d (%.1f%%)", t_cls[, k], rhu(100 * t_cls[, k] / sum(t_cls[, k])))
+  out
+}
+
+table_D1 <- do.call(rbind, lapply(setdiff(names(desc), "Class"), function(v) {
+  cbind(Variable = v, describe_var(desc[[v]], desc$Class))
+}))
+table_D1
+write.csv(table_D1, "Table_D1_descriptives.csv", row.names = FALSE)
+table(desc$Class)                           # 1,228 / 229 / 543
+
+
+# 13. Robustness: within-Maule post-stratification weights and region (Appendix E) ---
+universe <- c(350396, 276509, 160141)                  # Maule strata, Census 2017
+n_str    <- as.vector(table(as.numeric(datos$Estrato)))   # 697, 418, 136
+w_str    <- (universe / sum(universe)) / (n_str / sum(n_str))
+round(w_str, 3)                                        # 0.799, 1.051, 1.872
+
+stopifnot(all(abs(round(w_str, 3) - c(0.799, 1.051, 1.872)) < 0.001))
+
+dat_m$w_in <- ifelse(as.numeric(dat_m$M1) == 1, w_str[as.numeric(dat_m$Estrato)], 1)
+dat_m$w_in <- dat_m$w_in / mean(dat_m$w_in)
+dat_m$region <- factor(as.numeric(dat_m$M1), levels = 1:2,
+                       labels = c("Maule", "Gran Santiago"))
+
+m_w   <- multinom(gradient ~ class_f + age_f + ses_f, data = dat_m, weights = w_in, trace = FALSE)
+m_reg <- multinom(gradient ~ class_f + age_f + ses_f + region, data = dat_m, trace = FALSE)
+m_sex <- multinom(gradient ~ class_f + age_f + ses_f + factor(M2),
+                  data = dat_m, trace = FALSE)
+
+robust <- bind_rows(
+  tidy(m_A,   exponentiate = TRUE, conf.int = TRUE) %>% mutate(model = "Main"),
+  tidy(m_w,   exponentiate = TRUE, conf.int = TRUE) %>% mutate(model = "Weighted (within Maule)"),
+  tidy(m_reg, exponentiate = TRUE, conf.int = TRUE) %>% mutate(model = "Region-adjusted"),
+  tidy(m_sex, exponentiate = TRUE, conf.int = TRUE) %>% mutate(model = "Sex-adjusted")) %>%
+  filter(grepl("class_f", term)) %>%
+  dplyr::select(model, y.level, term, estimate, conf.low, conf.high, p.value)
+print(robust, n = Inf)
+
+stopifnot(m_A$convergence == 0, m_sex$convergence == 0,
+          nrow(m_sex$fitted.values) == 1904)
+
+r2 <- function(x) sprintf("%.2f", floor(x * 100 + 0.5) / 100)
+stars <- function(p) ifelse(p < 0.001, "***", ifelse(p < 0.01, "**", ifelse(p < 0.05, "*", "")))
+E1 <- robust %>%
+  mutate(cell = paste0(r2(estimate), stars(p.value), " [", r2(conf.low), ", ", r2(conf.high), "]"),
+         p = signif(p.value, 3)) %>%
+  dplyr::select(model, term, y.level, cell, p)
+print(E1, n = Inf)
+write.csv(E1, "Table_E1_robustness.csv", row.names = FALSE)
