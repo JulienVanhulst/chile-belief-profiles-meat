@@ -1,21 +1,33 @@
-MIT License
-
-Copyright (c) 2026 Julien Vanhulst and Alejandro Marambio-Tapia
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+type: software
+title: "Replication code for 'Beyond symbolic commitment? Environmental belief profiles and the limits of sustainable consumption in Chile'"
+abstract: "R code for a latent class analysis (LCA) of environmental belief profiles and a multinomial logistic regression of a four-level meat commitment gradient on latent class, using a survey of 2,000 adults in Gran Santiago and the Maule region (Chile). The survey data are not included because of ethical restrictions on respondent confidentiality."
+authors:
+  - family-names: Vanhulst
+    given-names: Julien
+    orcid: "https://orcid.org/0000-0001-9644-4543"
+  - family-names: Marambio-Tapia
+    given-names: Alejandro
+    orcid: "https://orcid.org/0000-0002-8598-8817"
+    email: alejandro.marambio@uchile.cl
+version: "1.0.0"
+date-released: "2026-11-30"
+license: MIT
+# repository-code: "https://github.com/JulienVanhulst/chile-belief-profiles-meat"
+keywords:
+  - latent class analysis
+  - sustainable consumption
+  - meat consumption
+  - environmental beliefs
+  - Chile
+  - R
+references:
+  - type: article
+    title: "Beyond symbolic commitment? Environmental belief profiles and the limits of sustainable consumption in Chile"
+    authors:
+      - family-names: Vanhulst
+        given-names: Julien
+      - family-names: Marambio-Tapia
+        given-names: Alejandro
+    journal: "Ecological Economics"
