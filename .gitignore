@@ -1,0 +1,12 @@
+# Never commit survey data or personal information
+datos/
+*.sav
+*.rds
+*.RData
+*.rda
+*.xlsx
+
+# R / RStudio
+.Rhistory
+.Rproj.user/
+.Rapp.history
