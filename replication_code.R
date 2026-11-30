@@ -3,7 +3,7 @@
 #               belief profiles and the limits of sustainable consumption in Chile"
 # Authors:      Julien Vanhulst & Alejandro Marambio Tapia
 # Journal:      Ecological Economics (manuscript ECOLEC-D-26-00972)
-# Version:      1.0 (30.11.2026)
+# Version:      1.0.1 (30.11.2026)
 # Contact:      [Corresponding author: Alejandro Marambio-Tapia: alejandro.marambio@uchile.cl]
 #
 # Description:  Latent class analysis (LCA) of environmental belief profiles and
@@ -24,9 +24,9 @@
 #               5 Class ordering and classification quality (Tables A2-A3)
 #               6 Covariates of class membership (Table A4)
 #               7 Assignment to classes | 8 Commitment gradient (Appendix C)
-#               9 Regressions (Tables 2, B1, B2, B3) | 10 Figures | 11 Session info
-#               12 Descriptive statistics by latent class (Appendix D)
-#               13 Robustness (Appendix E)
+#               9 Regressions (Tables 2, B1, B2, B3) | 10 Figures
+#               11 Descriptive statistics by latent class (Table D1)
+#               12 Robustness (Table E1) | 13 Session info
 # =============================================================================
 
 
@@ -57,14 +57,14 @@ datos <- datos %>%
     occupation  = pmax(prestige_score(M9A), prestige_score(M9B), na.rm = TRUE),
     education   = pmax(M61, M62, na.rm = TRUE),
     possessions = (as.numeric(scale(M13_1)) + as.numeric(scale(M13_2)) +
-                   as.numeric(scale(M13_3)) + as.numeric(scale(M13_5)) +
-                   as.numeric(scale(M13_6))) / 5,
+                     as.numeric(scale(M13_3)) + as.numeric(scale(M13_5)) +
+                     as.numeric(scale(M13_6))) / 5,
     expenses    = (as.numeric(scale(M16_1)) + as.numeric(scale(M16_2)) +
-                   as.numeric(scale(M16_3)) + as.numeric(scale(M16_4))) / 4,
+                     as.numeric(scale(M16_3)) + as.numeric(scale(M16_4))) / 4,
     # Weights: education 40%, occupation 35%, possessions 20%, expenses 5%
     ses_index   = as.numeric(scale(education)) * 0.40 +
-                  as.numeric(scale(occupation)) * 0.35 +
-                  possessions * 0.20 + expenses * 0.05,
+      as.numeric(scale(occupation)) * 0.35 +
+      possessions * 0.20 + expenses * 0.05,
     # Strata at the 25th, 60th, 85th and 95th percentiles
     ses_f = cut(ses_index,
                 breaks = quantile(ses_index, probs = c(0, .25, .60, .85, .95, 1), na.rm = TRUE),
@@ -178,8 +178,8 @@ round(rel_entropy(m3), 3)                        # relative entropy: 0.656
 
 
 # 6. Covariates of class membership (Table A4; reference = Class 1) -----------
-# poLCA uses the last class as reference: refit with start values reordered so
-# that substantive Class 1 is last.
+# poLCA uses the first class as the reference category for the covariates:
+# refit with start values ordered so that substantive Class 1 comes first.
 start   <- poLCA.reorder(models[[2]]$probs.start, ord)   # substantive Class 1 first = reference
 m3_ref1 <- poLCA(formula_lca, lca_data, nclass = 3, probs.start = start,
                  maxiter = 1000, verbose = FALSE)
@@ -368,13 +368,7 @@ ggsave("Figure2_adjusted_probabilities.pdf",  fig2, width = 180, height = 105, u
 ggsave("Figure2_adjusted_probabilities.tiff", fig2, width = 180, height = 105, units = "mm", dpi = 600, compression = "lzw")
 
 
-# 11. Session information -----------------------------------------------------
-R.version.string
-sapply(c("poLCA", "nnet", "marginaleffects"), function(p) as.character(packageVersion(p)))
-sessionInfo()
-
-
-# 12. Descriptive statistics by latent class (Table D1) ------------------------
+# 11. Descriptive statistics by latent class (Table D1) ------------------------
 stopifnot(sum(datos$M2 == 2) == 1317)       # 2 = Woman
 
 desc <- data.frame(
@@ -407,7 +401,7 @@ write.csv(table_D1, "Table_D1_descriptives.csv", row.names = FALSE)
 table(desc$Class)                           # 1,228 / 229 / 543
 
 
-# 13. Robustness: within-Maule post-stratification weights and region (Appendix E) ---
+# 12. Robustness: within-Maule post-stratification weights, region, sex (Table E1) ---
 universe <- c(350396, 276509, 160141)                  # Maule strata, Census 2017
 n_str    <- as.vector(table(as.numeric(datos$Estrato)))   # 697, 418, 136
 w_str    <- (universe / sum(universe)) / (n_str / sum(n_str))
@@ -445,3 +439,9 @@ E1 <- robust %>%
   dplyr::select(model, term, y.level, cell, p)
 print(E1, n = Inf)
 write.csv(E1, "Table_E1_robustness.csv", row.names = FALSE)
+
+
+# 13. Session information -----------------------------------------------------
+R.version.string
+sapply(c("poLCA", "nnet", "marginaleffects"), function(p) as.character(packageVersion(p)))
+sessionInfo()
