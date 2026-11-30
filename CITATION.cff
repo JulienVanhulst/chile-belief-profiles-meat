@@ -15,7 +15,7 @@ version: "1.0.1"
 date-released: "2026-11-30"
 license: MIT
 repository-code: "https://github.com/JulienVanhulst/chile-belief-profiles-meat"
-# doi: "10.5281/zenodo.24693824"
+doi: "10.5281/zenodo.24693824"
 keywords:
   - latent class analysis
   - sustainable consumption
